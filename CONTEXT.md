@@ -5,8 +5,12 @@ Effort-based and attribute-filtered cycling climb discovery that matches local c
 ## Language
 
 **Rider Profile**:
-A cyclist's locally stored physiological and equipment baseline, including rider weight, bike and gear weight, FTP, preferred road surface, and minimum comfortable cadence.
+A cyclist's physiological and equipment baseline (rider weight, rider height, bike and gear weight, FTP, preferred road surface, minimum comfortable cadence, unit preference, climbing posture, and Gearing Setup) required to unlock effort-based climb recommendations.
 _Avoid_: Account, user profile, athlete settings
+
+**Gearing Setup**:
+A bike's drivetrain and tire configuration (lowest available chainring-to-cassette gear ratio and wheel circumference) used to determine whether a rider can hold their minimum comfortable cadence on steep gradients.
+_Avoid_: Bike specs, drivetrain preset, transmission
 
 **Climb**:
 A continuous, monotonically non-decreasing uphill road section (brief flat stretches permitted, no descents) characterized by its route geometry, elevation profile, and surface type.
