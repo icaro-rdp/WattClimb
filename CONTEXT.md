@@ -13,7 +13,7 @@ A bike's drivetrain and tire configuration (lowest available chainring-to-casset
 _Avoid_: Bike specs, drivetrain preset, transmission
 
 **Climb**:
-A continuous, monotonically non-decreasing uphill road section (brief flat stretches permitted, no descents) characterized by its route geometry, elevation profile, and surface type.
+A continuous, predominantly uphill road section (brief flat stretches and minor dips small relative to the climb permitted) characterized by its route geometry, elevation profile, and surface type.
 _Avoid_: Hill, route, track
 
 **Target Effort**:
@@ -21,5 +21,9 @@ A single structured workout prescription defined by target power (watts) and tar
 _Avoid_: Workout plan, ride goal
 
 **Effort Window**:
-The contiguous section of a Climb (either the full Climb or a partial section starting from the base or partway up) required to complete a Target Effort without descending or dropping below the rider's minimum cadence.
+The contiguous section of a Climb (either the full Climb or a partial section starting from the base or partway up) used to complete a Target Effort while staying above the rider's minimum comfortable cadence and permitting only minor Climb-internal dips.
 _Avoid_: Sub-segment, slice, partial climb
+
+**Match Score**:
+A 0–100 workout-fit score indicating how cleanly a rider can execute a Target Effort on a Climb's Effort Window given their Rider Profile (power, weight, Gearing Setup, minimum cadence), gradient steadiness, and surface data confidence.
+_Avoid_: Difficulty score, rating, rank
