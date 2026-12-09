@@ -29,7 +29,7 @@ WattClimb is an effort-based and attribute-filtered cycling climb discovery web 
 - **Search radius:** `5 / 10 / 25 / 50 / 100 km` (default `25 km`, max **`100 km`**; riders move the map/search center to explore further), matched against Climb base coordinates.
 - **Top-level `manifest.json`:** Lists `schemaVersion`, active `buildId` / prefix, `generatedAt`, Europe bounding polygon/boxes, and the array/map of covered cell keys (`{latIdx}_{lonIdx}`) + climb counts. Served with `Cache-Control: public, max-age=300`.
 - **Immutable versioned chunks:** Published under `v1/<buildId>/chunks/{latIdx}_{lonIdx}.json.gz` with `Cache-Control: public, max-age=31536000, immutable` for atomic rollouts.
-- **Single-file payload per Climb:** Each Climb object contains compact metadata (`id`, `name`, `region`, `baseLat`, `baseLon`, `summitLat`, `summitLon`, `lengthM`, `gainM`, `lossM`, `avgGrade`, `maxElevM`, `surface`, `surfaceInferred`, `crr`, `steepest100mGrade`, `steepest1kmGrade`), Google-encoded polyline (`polyline5`), and a uniformly resampled `25 m` elevation/grade profile (quantized integers for compact gzip size) so one fetch powers map pins, polylines, elevation charts, and Web Worker physics.
+- **Single-file payload per Climb:** Each Climb object contains compact metadata (`id`, `name`, `region`, `baseLat`, `baseLon`, `summitLat`, `summitLon`, `lengthM`, `gainM`, `lossM`, `avgGrade`, `maxElevM`, `surface`, `surfaceInferred`, `crr`, `steepest100mGrade`, `steepest1kmGrade`), optional `continuation` (`{ nextClimbId, gapM, gapLossM }`) linking contiguous Climb sections when Pass 2 splits a climb across a longer interruption, Google-encoded polyline (`polyline5`), and a uniformly resampled `25 m` elevation/grade profile (quantized integers for compact gzip size) so one fetch powers map pins, polylines, elevation charts, and Web Worker physics.
 - **Environment switch:** Both local dev (`next dev`) and production read from `NEXT_PUBLIC_CLIMB_DATA_URL` (local static/API route in dev → Cloudflare R2 CDN in prod), validated against a shared JSON Schema (`schemas/`) + TypeScript Zod contract.
 
 ---
@@ -51,6 +51,7 @@ WattClimb is an effort-based and attribute-filtered cycling climb discovery web 
      - Single flat/dip horizontal length `≤ min(1,000 m, 10% of merged length)` *(calibrated in `#10` on Colle della Lombarda & Colle Fauniera)*
      - Cumulative non-climbing distance (`grade < 1.5%`) `≤ 15%` of total Climb length
      - Overall merged average grade `≥ 3.0%`
+     - When Pass 2 keeps two nearby uphill sections split across a longer interruption, store them as two normal Climbs and optionally populate `continuation` (`{ nextClimbId, gapM, gapLossM }`) on the preceding section so the UI can visually surface the continuation.
 - **Minimum Climb admission gate:** Length `≥ 300 m`, average grade `≥ 3.0%`, and elevation gain `≥ 25 m` (`length_m × avg_grade_% ≥ 2,500`).
 - **Fixtures & staging:** Commit a tiny `~10–20` Climb fixture (`< 100 KB`) for CI/unit tests; generate gitignored Northern Italy pilot chunks in Phase 2 (`next dev`) and full Europe country-by-country chunks in Phase 5.
 

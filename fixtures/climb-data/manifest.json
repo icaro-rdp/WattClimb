@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "buildId": "fixture-v1",
+  "datasetScope": "fixture",
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "chunkPrefix": "v1/fixture-v1/chunks",
+  "cellSizeDeg": 0.5,
+  "stepM": 25,
+  "coverage": {
+    "region": "Europe (v1 fixture)",
+    "bounds": {
+      "minLat": 27.6,
+      "maxLat": 71.5,
+      "minLon": -25.0,
+      "maxLon": 45.0
+    },
+    "boxes": [
+      {
+        "name": "Continental Europe & Alps",
+        "minLat": 36.0,
+        "maxLat": 55.5,
+        "minLon": -9.5,
+        "maxLon": 30.0
+      },
+      {
+        "name": "British Isles & Ireland",
+        "minLat": 49.8,
+        "maxLat": 60.9,
+        "minLon": -10.6,
+        "maxLon": 1.8
+      },
+      {
+        "name": "Nordics",
+        "minLat": 55.3,
+        "maxLat": 71.5,
+        "minLon": 4.5,
+        "maxLon": 31.5
+      },
+      {
+        "name": "Canary Islands & Atlantic",
+        "minLat": 27.6,
+        "maxLat": 39.5,
+        "minLon": -18.5,
+        "maxLon": -13.0
+      }
+    ]
+  },
+  "totalClimbs": 17,
+  "cells": {
+    "85_-1": {
+      "climbCount": 1,
+      "byteSizeGz": 494
+    },
+    "91_18": {
+      "climbCount": 11,
+      "byteSizeGz": 1909
+    },
+    "91_19": {
+      "climbCount": 1,
+      "byteSizeGz": 445
+    },
+    "92_19": {
+      "climbCount": 1,
+      "byteSizeGz": 507
+    },
+    "92_21": {
+      "climbCount": 1,
+      "byteSizeGz": 480
+    },
+    "92_23": {
+      "climbCount": 1,
+      "byteSizeGz": 455
+    },
+    "93_21": {
+      "climbCount": 1,
+      "byteSizeGz": 493
+    }
+  }
+}

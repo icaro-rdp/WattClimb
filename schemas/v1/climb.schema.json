@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wattclimb.app/schemas/v1/climb.schema.json",
+  "title": "WattClimb Climb Payload v1",
+  "description": "Single-file Climb metadata, Google polyline5 geometry, and uniformly resampled 25 m quantized elevation profile.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name",
+    "region",
+    "baseLat",
+    "baseLon",
+    "summitLat",
+    "summitLon",
+    "lengthM",
+    "gainM",
+    "lossM",
+    "avgGrade",
+    "maxElevM",
+    "surface",
+    "surfaceInferred",
+    "crr",
+    "steepest100mGrade",
+    "steepest1kmGrade",
+    "polyline5",
+    "profile"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{1,95}$",
+      "description": "Globally unique Climb identifier."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "region": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "baseLat": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+    },
+    "baseLon": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+    },
+    "summitLat": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90
+    },
+    "summitLon": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+    },
+    "lengthM": {
+      "type": "integer",
+      "minimum": 300,
+      "multipleOf": 25,
+      "description": "Total Climb arc length in meters (must equal profile.elevDeltaCm.length * 25)."
+    },
+    "gainM": {
+      "type": "number",
+      "minimum": 25,
+      "description": "Cumulative positive elevation gain in meters."
+    },
+    "lossM": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Cumulative elevation descent across permitted Climb-internal minor dips in meters."
+    },
+    "avgGrade": {
+      "type": "number",
+      "minimum": 0.03,
+      "maximum": 0.5,
+      "description": "Overall Climb net grade as a decimal fraction (e.g., 0.098 for 9.8%)."
+    },
+    "maxElevM": {
+      "type": "number",
+      "minimum": -500,
+      "maximum": 9000,
+      "description": "Maximum elevation reached along the Climb in meters."
+    },
+    "surface": {
+      "type": "string",
+      "enum": ["paved", "cobbles", "gravel"]
+    },
+    "surfaceInferred": {
+      "type": "boolean",
+      "description": "True when OSM lacked an explicit surface tag and surface was inferred from road class."
+    },
+    "crr": {
+      "type": "number",
+      "minimum": 0.002,
+      "maximum": 0.035,
+      "description": "Rolling resistance coefficient used by the physics solver."
+    },
+    "steepest100mGrade": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 0.6,
+      "description": "Steepest rolling 100 m (4-segment) average grade as a decimal fraction."
+    },
+    "steepest1kmGrade": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 0.5,
+      "description": "Steepest rolling 1 km (40-segment, or full climb if < 1 km) average grade as a decimal fraction."
+    },
+    "polyline5": {
+      "type": "string",
+      "minLength": 2,
+      "description": "Google Encoded Polyline Algorithm Format (1e5 precision) from base to summit."
+    },
+    "continuation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nextClimbId", "gapM", "gapLossM"],
+      "description": "Optional link to a contiguous Climb section separated by an interruption that exceeded Pass 2 merge caps.",
+      "properties": {
+        "nextClimbId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{1,95}$"
+        },
+        "gapM": {
+          "type": "integer",
+          "minimum": 25
+        },
+        "gapLossM": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stepM", "startElevCm", "elevDeltaCm"],
+      "properties": {
+        "stepM": {
+          "const": 25
+        },
+        "startElevCm": {
+          "type": "integer",
+          "minimum": -50000,
+          "maximum": 900000,
+          "description": "Base elevation in integer centimeters."
+        },
+        "elevDeltaCm": {
+          "type": "array",
+          "minItems": 12,
+          "description": "Per-25 m segment elevation delta in integer centimeters.",
+          "items": {
+            "type": "integer",
+            "minimum": -2000,
+            "maximum": 2000
+          }
+        }
+      }
+    }
+  }
+}
