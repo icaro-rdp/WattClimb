@@ -2,3 +2,17 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local env files
+.env*.local
+
+# Gitignored local Northern Italy / regional pilot chunks
+data/pilot/
