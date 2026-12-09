@@ -5,11 +5,11 @@ import {
   AlertCircle,
   Globe,
   Moon,
-  Mountain,
   RefreshCw,
   Sun,
 } from "lucide-react";
 import {
+  BrandIcon,
   IconButton,
   InfoTooltip,
   Spinner,
@@ -64,9 +64,7 @@ export function SearchSidebar({
       <header className="flex items-start justify-between gap-3 border-b border-border/80 px-5 py-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-primary/15 text-primary ring-1 ring-primary/30">
-              <Mountain className="size-4" />
-            </span>
+            <BrandIcon size={24} className="size-7 rounded-lg p-0.5" />
             <h1 className="text-base font-semibold tracking-tight text-foreground">
               {messages.app.name}
             </h1>

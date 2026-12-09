@@ -1,8 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Compass, MapPin, Mountain } from "lucide-react";
-import { Badge } from "@/components/atoms";
+import { Compass, MapPin } from "lucide-react";
+import { Badge, BrandIcon } from "@/components/atoms";
 import { useI18n } from "@/lib/i18n";
 import { formatRadiusKm, useUnits } from "@/lib/units";
 import type { SearchRadiusKm } from "@/lib/data";
@@ -44,9 +44,10 @@ export function MapCanvasShell({
         transition={{ type: "spring", stiffness: 360, damping: 28 }}
         className="glass-panel relative z-10 max-w-md rounded-3xl p-6 text-center"
       >
-        <div className="mx-auto mb-3 flex size-11 items-center justify-center rounded-2xl border border-primary/30 bg-primary/12 text-primary">
-          <Mountain className="size-5" />
-        </div>
+        <BrandIcon
+          size={32}
+          className="mx-auto mb-3 size-11 rounded-2xl p-1.5"
+        />
         <h2 className="text-base font-semibold tracking-tight text-foreground">
           {messages.mapShell.title}
         </h2>
