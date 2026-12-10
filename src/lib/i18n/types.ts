@@ -13,6 +13,7 @@ export interface Messages {
     byEffort: string;
     byAttributes: string;
     effortHintBlank: string;
+    effortPreviewBanner: string;
   };
   sidebar: {
     searchModeLabel: string;
@@ -27,6 +28,10 @@ export interface Messages {
     continuationChip: string;
     highAltitudeChip: string;
     minorDipChip: string;
+    riderSummaryStrip: string;
+    matchScoreLabel: string;
+    minRpmLabel: string;
+    cadenceLimitedLabel: string;
     sampleLocations: {
       lombardy: string;
       dolomites: string;
@@ -70,6 +75,7 @@ export interface Messages {
     support: string;
     closeHint: string;
     incompleteBadge: string;
+    completeBadge: string;
     windows: {
       riderTitle: string;
       riderDescription: string;
@@ -88,6 +94,58 @@ export interface Messages {
       supportCta: string;
     };
   };
+  profile: {
+    weightLabel: string;
+    heightLabel: string;
+    heightFeetLabel: string;
+    heightInchesLabel: string;
+    ftpLabel: string;
+    ftpPerKgBadge: string;
+    minCadenceLabel: string;
+    advancedPhysicsToggle: string;
+    postureLabel: string;
+    postures: {
+      tops: string;
+      hoods: string;
+      drops: string;
+    };
+    estimatedCdaLabel: string;
+    bikeWeightLabel: string;
+    bikeTypeLabel: string;
+    bikeTypes: {
+      road: string;
+      gravel: string;
+      mtb: string;
+    };
+    gearingAndTiresLabel: string;
+    summaryFrontLabel: string;
+    summaryRearLabel: string;
+    summaryTireLabel: string;
+    summaryWheelLabel: string;
+    wheelSizeLabel: string;
+    gearingSummaryChip: string;
+    minViableSpeedLabel: string;
+    advancedCustomToggle: string;
+    frontChainringLabel: string;
+    rearCassetteLabel: string;
+    customTeethLabel: string;
+    tireSizeLabel: string;
+    tireCustomOption: string;
+    wheelCircumferenceLabel: string;
+    defaultSurfaceLabel: string;
+    includeUnverifiedLabel: string;
+    includeUnverifiedHint: string;
+    tempModeLabel: string;
+    tempModeIsa: string;
+    tempModeManual: string;
+    ambientTempLabel: string;
+    airDensitySeaLevel: string;
+    airDensityAltitude: string;
+    isaFormulaHint: string;
+    invalidNumberHint: string;
+    outOfRangeHint: string;
+    missingBiometricsHint: string;
+  };
   settings: {
     languageLabel: string;
     languageAutoHint: string;
@@ -97,6 +155,66 @@ export interface Messages {
     unitsLabel: string;
     metric: string;
     imperial: string;
+    privacyLink: string;
+  };
+  account: {
+    guestStatus: string;
+    guestDescription: string;
+    signedInAs: string;
+    memoryFallbackNotice: string;
+    syncStatuses: {
+      local_only: string;
+      syncing: string;
+      synced: string;
+      error: string;
+    };
+    signInWithGoogle: string;
+    magicLinkEmailLabel: string;
+    magicLinkEmailPlaceholder: string;
+    sendMagicLink: string;
+    magicLinkSent: string;
+    supabaseUnconfiguredNotice: string;
+    signOut: string;
+    resetLocalProfile: string;
+    exportJson: string;
+    deleteAccount: string;
+    deleteConfirmPrompt: string;
+    deleteConfirmAction: string;
+    deleteCancel: string;
+    deleting: string;
+    conflictToastTitle: string;
+    conflictToastBody: string;
+    keepLocalEdits: string;
+    dismissConflict: string;
+    openFullLogin: string;
+  };
+  authPages: {
+    backToWorkspace: string;
+    loginTitle: string;
+    loginSubtitle: string;
+    friendsOnlyNotice: string;
+    continueAsGuest: string;
+    authErrorDefault: string;
+    authErrorNotConfigured: string;
+    authErrorCallback: string;
+    pendingTitle: string;
+    pendingSubtitle: string;
+    pendingSignedInAs: string;
+    pendingBody: string;
+    checkAccessAgain: string;
+    privacyTitle: string;
+    privacySubtitle: string;
+    privacyLead: string;
+    privacySections: {
+      dataTitle: string;
+      dataItems: readonly string[];
+      storageTitle: string;
+      storageBody: string;
+      rightsTitle: string;
+      rightsBody: string;
+      hostingTitle: string;
+      hostingBody: string;
+    };
   };
   tooltips: {
     infoAriaLabel: string;
@@ -105,5 +223,10 @@ export interface Messages {
     unverifiedSurface: string;
     continuation: string;
     units: string;
+    ftp: string;
+    minCadence: string;
+    posture: string;
+    gearing: string;
+    ambientTemp: string;
   };
 }

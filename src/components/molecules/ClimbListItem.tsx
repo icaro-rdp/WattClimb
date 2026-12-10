@@ -2,12 +2,17 @@
 
 import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
+import { Badge } from "@/components/atoms";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useI18n } from "@/lib/i18n";
+import {
+  formatDurationMmSs,
+  type ClimbEffortEvaluation,
+} from "@/lib/physics";
 import type { Climb } from "@/lib/schemas";
 import { formatDistanceKm, formatElevationM, useUnits } from "@/lib/units";
 import { cn } from "@/lib/utils";
@@ -16,6 +21,7 @@ export interface ClimbListItemProps {
   climb: Climb;
   distanceKm: number;
   index?: number;
+  evaluation?: ClimbEffortEvaluation;
 }
 
 function getGradeAccentClass(avgGrade: number): string {
@@ -30,6 +36,7 @@ export function ClimbListItem({
   climb,
   distanceKm,
   index = 0,
+  evaluation,
 }: ClimbListItemProps) {
   const { messages, format } = useI18n();
   const { unitSystem } = useUnits();
@@ -45,9 +52,9 @@ export function ClimbListItem({
         duration: 0.18,
         delay: Math.min(index * 0.025, 0.2),
       }}
-      className="group glass-subtle rounded-[22px] p-3 transition-colors hover:border-primary/35"
+      className="group glass-subtle rounded-[24px] p-3 transition-colors hover:border-primary/35"
     >
-      {/* Header: Name + distance away & surface left, chevron slot right */}
+      {/* Header: Name + distance away & surface left, optional Match Score + chevron right */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-sm font-semibold tracking-tight text-foreground">
@@ -80,14 +87,46 @@ export function ClimbListItem({
           </div>
         </div>
 
-        <ChevronRight
-          aria-hidden="true"
-          className="mt-0.5 size-4 shrink-0 text-muted-foreground/45 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground/75"
-        />
+        <div className="flex shrink-0 items-center gap-1.5">
+          {evaluation ? (
+            <Badge
+              tone={evaluation.score.tier}
+              className="tabular-nums text-[10px]"
+            >
+              {format(messages.sidebar.matchScoreLabel, {
+                score: Math.round(evaluation.score.total),
+              })}
+            </Badge>
+          ) : null}
+          <ChevronRight
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-muted-foreground/45 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground/75"
+          />
+        </div>
       </div>
 
+      {/* Live Effort Window telemetry strip when evaluated */}
+      {evaluation ? (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+          <Badge tone="glass" className="tabular-nums">
+            {formatDurationMmSs(evaluation.window.timeMidS)}
+          </Badge>
+          <Badge
+            tone={evaluation.cadenceLimited ? "marginal" : "glass"}
+            className="tabular-nums"
+          >
+            {evaluation.cadenceLimited
+              ? `${messages.sidebar.cadenceLimitedLabel} · `
+              : ""}
+            {format(messages.sidebar.minRpmLabel, {
+              rpm: Math.round(evaluation.window.minRolling100mRpmLow),
+            })}
+          </Badge>
+        </div>
+      ) : null}
+
       {/* Unified 3-column telemetry strip */}
-      <div className="mt-3 grid grid-cols-3 divide-x divide-border/70 rounded-[9px] border border-border/70 bg-background/45 py-2">
+      <div className="mt-3 grid grid-cols-3 divide-x divide-border/70 rounded-lg border border-border/70 bg-background/45 py-2">
         <div className="px-3">
           <div className="text-xs font-semibold tabular-nums text-foreground">
             {formatDistanceKm(climb.lengthM / 1000, unitSystem)}

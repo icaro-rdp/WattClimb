@@ -1,0 +1,75 @@
+export {
+  areProfilesSemanticallyEqual,
+  BIKE_TYPE_CONFIG,
+  BIKE_TYPE_VALUES,
+  createDefaultRiderProfile,
+  findTireEntry,
+  FRONT_CHAINRING_PRESETS,
+  GearingSetupSchema,
+  getMissingBiometrics,
+  getTiresForWheel,
+  hasAnyProfileData,
+  isBikeBiometricsComplete,
+  isRiderBiometricsComplete,
+  isRiderProfileComplete,
+  parseRiderProfile,
+  POSTURE_VALUES,
+  REAR_CASSETTE_PRESETS,
+  resolveWheelCircumference,
+  RIDER_PROFILE_BOUNDS,
+  RIDER_PROFILE_SCHEMA_VERSION,
+  RIDER_PROFILE_STORAGE_KEY,
+  RiderProfileSchema,
+  SURFACE_PREFERENCE_VALUES,
+  TIRE_CATALOG,
+  TIRE_PRESET_VALUES,
+  toRiderPhysicsInput,
+  WHEEL_DIAMETER_LABELS,
+  WHEEL_DIAMETER_VALUES,
+  type BikeType,
+  type BikeTypeConfig,
+  type BiometricFieldKey,
+  type CompleteRiderProfile,
+  type DrivetrainPreset,
+  type KnownTirePresetId,
+  type RiderGearingProfile,
+  type RiderProfile,
+  type SurfaceFilter,
+  type TireCatalogEntry,
+  type TirePresetId,
+  type TireSizePreset,
+  type WheelDiameter,
+} from "./schema";
+
+export {
+  LocalProfileRepository,
+  SupabaseProfileRepository,
+  type LocalProfileRepositoryOptions,
+  type ProfileRepository,
+  type ProfileStorageMode,
+} from "./repository";
+
+export {
+  reconcileProfilesOnSignIn,
+  type ReconcileProfilesParams,
+  type ReconcileProfilesResult,
+  type SignInSyncOutcome,
+} from "./sync";
+
+export {
+  buildProfileExportPayload,
+  downloadProfileJson,
+  serializeProfileExport,
+  type RiderProfileExportPayload,
+} from "./export";
+
+export {
+  ProfileProvider,
+  useRiderProfile,
+  type AuthenticatedUserSummary,
+  type AuthStatus,
+  type ProfileContextValue,
+  type ProfileProviderProps,
+  type ProfileUpdater,
+  type SyncStatus,
+} from "./ProfileProvider";

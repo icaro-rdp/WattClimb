@@ -19,10 +19,13 @@ import { ClimbListItem } from "@/components/molecules";
 import { Button } from "@/components/ui/button";
 import {
   ALLOWED_RADII_KM,
+  type ClimbWithDistance,
   type RadiusLoadResult,
   type SearchRadiusKm,
 } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
+import type { ClimbEffortEvaluation } from "@/lib/physics";
+import { useRiderProfile } from "@/lib/profile";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { formatRadiusKm, useUnits } from "@/lib/units";
 
@@ -34,6 +37,8 @@ export interface SearchSidebarProps {
   radiusKm: SearchRadiusKm;
   onRadiusChange: (radiusKm: SearchRadiusKm) => void;
   result: RadiusLoadResult | null;
+  filteredClimbs?: ClimbWithDistance[];
+  effortResults?: ClimbEffortEvaluation[] | null;
   loading: boolean;
   error: string | null;
   onRetry: () => void;
@@ -46,6 +51,8 @@ export function SearchSidebar({
   radiusKm,
   onRadiusChange,
   result,
+  filteredClimbs,
+  effortResults,
   loading,
   error,
   onRetry,
@@ -54,6 +61,13 @@ export function SearchSidebar({
   const { locale, toggleLocale, messages, format } = useI18n();
   const { theme, toggleTheme } = useTheme();
   const { unitSystem } = useUnits();
+  const { isComplete } = useRiderProfile();
+
+  const displayedClimbs = filteredClimbs ?? result?.climbs ?? [];
+  const activeCount =
+    mode === "byEffort" && effortResults
+      ? effortResults.length
+      : displayedClimbs.length;
 
   return (
     <aside
@@ -120,7 +134,7 @@ export function SearchSidebar({
             value={mode}
             onValueChange={(nextMode) => {
               onModeChange(nextMode);
-              if (nextMode === "byEffort") {
+              if (nextMode === "byEffort" && !isComplete) {
                 onOpenRiderDock();
               }
             }}
@@ -132,14 +146,14 @@ export function SearchSidebar({
         </div>
 
         <AnimatePresence initial={false}>
-          {mode === "byEffort" ? (
+          {mode === "byEffort" && !isComplete ? (
             <motion.div
               key="effort-hint"
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.16 }}
-              className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200"
+              className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200"
             >
               {messages.modes.effortHintBlank}
             </motion.div>
@@ -147,13 +161,8 @@ export function SearchSidebar({
         </AnimatePresence>
 
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
-            <span>{messages.sidebar.radiusLabel}</span>
-            <InfoTooltip
-              content={messages.tooltips.radius}
-              label={messages.tooltips.infoAriaLabel}
-              side="right"
-            />
+          <div className="text-[11px] font-medium text-muted-foreground">
+            {messages.sidebar.radiusLabel}
           </div>
           <TogglePill<`${SearchRadiusKm}`>
             size="sm"
@@ -178,7 +187,7 @@ export function SearchSidebar({
             <span>{messages.sidebar.loadingClimbs}</span>
           </div>
         ) : error ? (
-          <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-3.5 text-xs">
+          <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-3.5 text-xs">
             <div className="flex items-center gap-2 font-medium text-destructive">
               <AlertCircle className="size-4 shrink-0" />
               <span>{messages.sidebar.loadError}</span>
@@ -202,18 +211,18 @@ export function SearchSidebar({
             <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
               <span className="tabular-nums">
                 {format(messages.sidebar.resultsCount, {
-                  count: result.climbs.length,
+                  count: activeCount,
                   radius: formatRadiusKm(radiusKm, unitSystem),
                 })}
               </span>
             </div>
 
-            {result.climbs.length === 0 ? (
+            {activeCount === 0 ? (
               <motion.div
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2 }}
-                className="glass-subtle rounded-2xl p-4 text-xs"
+                className="glass-subtle rounded-lg p-4 text-xs"
               >
                 <div className="font-medium text-foreground">
                   {messages.sidebar.emptyResultsTitle}
@@ -224,9 +233,21 @@ export function SearchSidebar({
                     : messages.sidebar.emptyResultsBody}
                 </p>
               </motion.div>
+            ) : mode === "byEffort" && effortResults ? (
+              <ul className="space-y-2.5">
+                {effortResults.map((evaluation, index) => (
+                  <ClimbListItem
+                    key={evaluation.climbId}
+                    climb={evaluation.climb}
+                    distanceKm={evaluation.distanceKm ?? 0}
+                    index={index}
+                    evaluation={evaluation}
+                  />
+                ))}
+              </ul>
             ) : (
               <ul className="space-y-2.5">
-                {result.climbs.map(({ climb, distanceKm }, index) => (
+                {displayedClimbs.map(({ climb, distanceKm }, index) => (
                   <ClimbListItem
                     key={climb.id}
                     climb={climb}

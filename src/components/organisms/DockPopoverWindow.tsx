@@ -13,6 +13,7 @@ export interface DockPopoverWindowProps {
   activeKey?: string | null;
   title: string;
   subtitle?: string;
+  pending?: boolean;
   onClose: () => void;
   containerRef?: React.RefObject<HTMLDivElement | null>;
   children: React.ReactNode;
@@ -25,6 +26,7 @@ export function DockPopoverWindow({
   activeKey,
   title,
   subtitle,
+  pending = false,
   onClose,
   containerRef,
   children,
@@ -71,7 +73,9 @@ export function DockPopoverWindow({
           exit={{ opacity: 0, y: 8, scale: 0.97 }}
           transition={{ type: "spring", stiffness: 440, damping: 30 }}
           className={cn(
-            "glass-popover pointer-events-auto w-[360px] rounded-2xl p-4 text-sm text-popover-foreground",
+            "glass-popover pointer-events-auto max-h-[75vh] w-[384px] overflow-y-auto rounded-[28px] p-4 text-sm text-popover-foreground",
+            pending &&
+              "border-amber-500/45 ring-1 ring-amber-500/40 dark:border-amber-400/40 dark:ring-amber-400/40",
             className
           )}
         >
@@ -83,7 +87,7 @@ export function DockPopoverWindow({
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.14 }}
             >
-              <div className="flex items-start justify-between gap-3 border-b border-border/80 pb-3">
+              <div className="flex items-center justify-between gap-3 border-b border-border/80 pb-3">
                 <div>
                   <h2 className="text-sm font-semibold tracking-tight text-foreground">
                     {title}

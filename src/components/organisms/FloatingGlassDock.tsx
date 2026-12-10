@@ -6,21 +6,26 @@ import {
   Bike,
   CloudSun,
   Coffee,
-  ExternalLink,
   Layers,
-  Moon,
   Settings,
   ShieldUser,
-  Sun,
   UserRound,
 } from "lucide-react";
-import { Badge, InfoTooltip, TogglePill } from "@/components/atoms";
+import { type StatusDotTone } from "@/components/atoms";
 import { DockIconTrigger } from "@/components/molecules";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { useI18n, type Locale } from "@/lib/i18n";
-import { useTheme, type Theme } from "@/lib/theme/ThemeProvider";
-import { useUnits, type UnitSystem } from "@/lib/units";
+import { useI18n } from "@/lib/i18n";
+import { useRiderProfile } from "@/lib/profile";
+import {
+  AccountWindow,
+  BikeGearingWindow,
+  EnvironmentWindow,
+  RiderWindow,
+  SettingsWindow,
+  SupportWindow,
+  SurfaceWindow,
+  SyncConflictToast,
+} from "./dock";
 import { DockPopoverWindow } from "./DockPopoverWindow";
 
 export type DockTabId =
@@ -41,9 +46,14 @@ export function FloatingGlassDock({
   activeTab,
   onActiveTabChange,
 }: FloatingGlassDockProps) {
-  const { locale, setLocale, messages } = useI18n();
-  const { theme, setTheme } = useTheme();
-  const { unitSystem, setUnitSystem } = useUnits();
+  const { messages } = useI18n();
+  const {
+    isRiderComplete,
+    isBikeComplete,
+    authStatus,
+    syncStatus,
+    conflictLocalSnapshot,
+  } = useRiderProfile();
   const dockContainerRef = React.useRef<HTMLDivElement>(null);
 
   const toggleTab = (id: DockTabId) => {
@@ -86,120 +96,54 @@ export function FloatingGlassDock({
 
   const activeMeta = activeTab ? popoverMeta[activeTab] : null;
 
+  const accountDotTone: StatusDotTone | undefined =
+    syncStatus === "error" || conflictLocalSnapshot !== null
+      ? "warning"
+      : authStatus === "authenticated"
+        ? "success"
+        : undefined;
+
+  const renderWindowBody = () => {
+    switch (activeTab) {
+      case "rider":
+        return <RiderWindow />;
+      case "bike":
+        return <BikeGearingWindow />;
+      case "surface":
+        return <SurfaceWindow />;
+      case "environment":
+        return <EnvironmentWindow />;
+      case "settings":
+        return <SettingsWindow />;
+      case "account":
+        return <AccountWindow />;
+      case "support":
+        return <SupportWindow />;
+      default:
+        return null;
+    }
+  };
+
   return (
     <div
       ref={dockContainerRef}
       className="pointer-events-none flex flex-col items-center gap-3"
     >
+      <SyncConflictToast />
+
       <DockPopoverWindow
         id="wattclimb-dock-popover"
         open={activeTab !== null}
         activeKey={activeTab}
         title={activeMeta?.title ?? ""}
-        subtitle={activeMeta?.subtitle}
+        pending={
+          (activeTab === "rider" && !isRiderComplete) ||
+          (activeTab === "bike" && !isBikeComplete)
+        }
         onClose={() => onActiveTabChange(null)}
         containerRef={dockContainerRef}
       >
-        {activeTab === "settings" ? (
-          <div className="space-y-3.5 text-xs">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <div className="font-medium text-foreground">
-                  {messages.settings.languageLabel}
-                </div>
-                <div className="text-[11px] text-muted-foreground">
-                  {messages.settings.languageAutoHint}
-                </div>
-              </div>
-              <TogglePill<Locale>
-                size="sm"
-                ariaLabel={messages.settings.languageLabel}
-                value={locale}
-                onValueChange={setLocale}
-                options={[
-                  { value: "en", label: "EN" },
-                  { value: "it", label: "IT" },
-                ]}
-              />
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <div className="font-medium text-foreground">
-                {messages.settings.themeLabel}
-              </div>
-              <TogglePill<Theme>
-                size="sm"
-                ariaLabel={messages.settings.themeLabel}
-                value={theme}
-                onValueChange={setTheme}
-                options={[
-                  {
-                    value: "dark",
-                    label: (
-                      <span className="inline-flex items-center gap-1">
-                        <Moon className="size-3" />
-                        {messages.settings.dark}
-                      </span>
-                    ),
-                  },
-                  {
-                    value: "light",
-                    label: (
-                      <span className="inline-flex items-center gap-1">
-                        <Sun className="size-3" />
-                        {messages.settings.light}
-                      </span>
-                    ),
-                  },
-                ]}
-              />
-            </div>
-
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 font-medium text-foreground">
-                <span>{messages.settings.unitsLabel}</span>
-                <InfoTooltip
-                  content={messages.tooltips.units}
-                  label={messages.tooltips.infoAriaLabel}
-                />
-              </div>
-              <TogglePill<UnitSystem>
-                size="sm"
-                ariaLabel={messages.settings.unitsLabel}
-                value={unitSystem}
-                onValueChange={setUnitSystem}
-                options={[
-                  { value: "metric", label: messages.settings.metric },
-                  { value: "imperial", label: messages.settings.imperial },
-                ]}
-              />
-            </div>
-          </div>
-        ) : activeTab === "support" ? (
-          <div className="flex items-center justify-between gap-3 text-xs">
-            <Button
-              asChild
-              size="sm"
-              className="w-full justify-center gap-2 rounded-full"
-            >
-              <a
-                href="https://buymeacoffee.com/igher"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Coffee className="size-3.5" />
-                <span>{messages.dock.windows.supportCta}</span>
-                <ExternalLink className="size-3 opacity-75" />
-              </a>
-            </Button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            {(activeTab === "rider" || activeTab === "bike") && (
-              <Badge tone="fair">{messages.dock.incompleteBadge}</Badge>
-            )}
-          </div>
-        )}
+        {renderWindowBody()}
       </DockPopoverWindow>
 
       <motion.nav
@@ -213,7 +157,7 @@ export function FloatingGlassDock({
           label={messages.dock.rider}
           icon={<UserRound className="size-4" />}
           active={activeTab === "rider"}
-          dotTone="warning"
+          dotTone={isRiderComplete ? "success" : "warning"}
           ariaControls="wattclimb-dock-popover"
           onClick={() => toggleTab("rider")}
         />
@@ -221,7 +165,7 @@ export function FloatingGlassDock({
           label={messages.dock.bikeGearing}
           icon={<Bike className="size-4" />}
           active={activeTab === "bike"}
-          dotTone="warning"
+          dotTone={isBikeComplete ? "success" : "warning"}
           ariaControls="wattclimb-dock-popover"
           onClick={() => toggleTab("bike")}
         />
@@ -229,7 +173,6 @@ export function FloatingGlassDock({
           label={messages.dock.surface}
           icon={<Layers className="size-4" />}
           active={activeTab === "surface"}
-          dotTone="active"
           ariaControls="wattclimb-dock-popover"
           onClick={() => toggleTab("surface")}
         />
@@ -247,7 +190,6 @@ export function FloatingGlassDock({
           label={messages.dock.settings}
           icon={<Settings className="size-4" />}
           active={activeTab === "settings"}
-          dotTone="active"
           ariaControls="wattclimb-dock-popover"
           onClick={() => toggleTab("settings")}
         />
@@ -255,6 +197,7 @@ export function FloatingGlassDock({
           label={messages.dock.account}
           icon={<ShieldUser className="size-4" />}
           active={activeTab === "account"}
+          dotTone={accountDotTone}
           ariaControls="wattclimb-dock-popover"
           onClick={() => toggleTab("account")}
         />
